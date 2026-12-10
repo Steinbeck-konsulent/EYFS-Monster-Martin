@@ -66,7 +66,7 @@ textarea, select, input[type=password], input[type=text] {
 }
 textarea { resize: vertical; }
 .story-actions {
-  --art-height: clamp(5rem, 27svh, 13rem);
+  --art-height: clamp(4.5rem, 20svh, 8rem);
   display: grid;
   width: min(100%, calc(var(--art-height) * 3.3 + 3rem));
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.35fr);
@@ -89,6 +89,7 @@ textarea { resize: vertical; }
   width: 100%;
   height: var(--art-height);
   overflow: hidden;
+  contain: size layout paint;
   background: #f7eedb;
   border-radius: .15rem;
 }
@@ -132,6 +133,7 @@ textarea { resize: vertical; }
   #creature-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 #listen[aria-pressed="true"] { background: #f9d7b5; border-color: #9c5425; }
+#story > label { display: block; margin-top: .55rem; }
 #description { height: clamp(5.5rem, 24svh, 11rem); margin: .25rem 0 0; overflow-y: auto; }
 #status { margin: .4rem 0 0; min-height: 1.4em; font-size: .9rem; }
 #preview-note { margin: .35rem 0; }
@@ -200,13 +202,13 @@ textarea, select, input[type=password], input[type=text] {
   <main>
     <section class="story" id="story">
       <h1><span class="botanical-mark" aria-hidden="true">❧</span> Tell me about your creature</h1>
+      <label for="description">Your story</label>
+      <textarea id="description" rows="3" placeholder="Tell me what you imagine…"></textarea>
       <div class="actions story-actions" aria-label="Story controls">
         <button id="listen" type="button" aria-pressed="false" disabled><span class="action-art"><img src="./assets/actions/tell-your-story.webp" alt=""></span> <span id="listen-label">Tell your story</span></button>
         <button class="primary" id="generate" type="button" disabled><span class="action-art"><img src="./assets/actions/make-the-picture.webp" alt=""></span> Make the picture</button>
         <button id="choose-creature" type="button" aria-haspopup="dialog"><span class="action-art"><img src="./assets/actions/choose-a-creature.webp" alt=""><span class="card-credit" aria-hidden="true">AI-generated</span></span> <span id="creature-label">Choose a creature</span></button>
       </div>
-      <label for="description">Your story</label>
-      <textarea id="description" rows="3" placeholder="Tell me what you imagine…"></textarea>
       <p role="status" id="status"></p>
     </section>
     <section class="result" id="result" aria-label="Creature picture" hidden>
