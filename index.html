@@ -67,6 +67,13 @@ textarea, select, input[type=password], input[type=text] {
 textarea { resize: vertical; }
 .story-actions { margin: .65rem 0; }
 .story-actions button, .result .actions > * { min-height: 48px; }
+.story-actions button { display: inline-flex; align-items: center; gap: .45rem; }
+.action-icon { width: 2rem; height: 2rem; flex: none; }
+#creature-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.7rem, 1fr)); }
+#creature-choices label { display: grid; justify-items: center; gap: .25rem; text-align: center; min-height: 6rem; padding: .5rem; }
+#creature-choices input { justify-self: start; margin: 0; }
+.creature-icon { width: 3rem; height: 3rem; object-fit: contain; }
+#creature-picker { width: min(33rem, calc(100% - 1rem)); }
 #listen { min-width: 9.5rem; }
 #listen[aria-pressed="true"] { background: #f9d7b5; border-color: #9c5425; }
 #description { height: clamp(5.5rem, 24svh, 11rem); margin: .25rem 0 0; overflow-y: auto; }
@@ -95,9 +102,9 @@ dialog::backdrop { background: #10251cbb; }
     <section class="story" id="story">
       <h1>Tell me about your creature</h1>
       <div class="actions story-actions" aria-label="Story controls">
-        <button id="listen" type="button" aria-pressed="false" disabled><span aria-hidden="true">🎙</span> <span id="listen-label">Tell your story</span></button>
-        <button class="primary" id="generate" type="button" disabled><span aria-hidden="true">✨</span> Make the picture</button>
-        <button id="choose-creature" type="button" aria-haspopup="dialog">Choose a creature</button>
+        <button id="listen" type="button" aria-pressed="false" disabled><img class="action-icon" src="./assets/microphone.png" alt=""> <span id="listen-label">Tell your story</span></button>
+        <button class="primary" id="generate" type="button" disabled><img class="action-icon" src="./assets/picture.png" alt=""> Make the picture</button>
+        <button id="choose-creature" type="button" aria-haspopup="dialog"><img class="action-icon" src="./assets/choose.png" alt=""> <span id="creature-label">Choose a creature</span></button>
       </div>
       <label for="description">Your story</label>
       <textarea id="description" rows="3" placeholder="Tell me what you imagine…"></textarea>
@@ -240,17 +247,32 @@ for (const creature of ['', ...creatures]) {
   const input = Object.assign(document.createElement('input'), {
     type: 'radio', name: 'creature', value: creature, checked: !creature,
   });
-  label.append(input, creature || 'Make up your own');
+  const name = creature || 'Make up your own';
+  const picture = document.createElement('img');
+  picture.className = 'creature-icon';
+  picture.alt = '';
+  picture.src = './assets/' + (creature.toLowerCase() || 'own') + '.png';
+  input.addEventListener('change', () => {
+    if (!input.checked || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+    const phrase = new SpeechSynthesisUtterance(name);
+    phrase.lang = 'en-GB';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(phrase);
+  });
+  label.append(input, picture, name);
   byId('creature-choices').append(label);
 }
 const creatureButton = byId('choose-creature');
 const creaturePicker = byId('creature-picker');
 function updateCreatureButton() {
   const name = document.querySelector('input[name=creature]:checked').value;
-  creatureButton.textContent = name || 'Choose a creature';
+  byId('creature-label').textContent = name || 'Choose a creature';
 }
 creatureButton.onclick = () => creaturePicker.showModal();
-creaturePicker.addEventListener('close', updateCreatureButton);
+creaturePicker.addEventListener('close', () => {
+  window.speechSynthesis?.cancel();
+  updateCreatureButton();
+});
 status.textContent = 'Open Adult setup to choose a theme and enter your API key.';
 refreshControls();
 
