@@ -237,6 +237,11 @@ textarea, select, input[type=password], input[type=text] {
       <label for="weekly-word">Word of the week (optional)</label>
       <input type="text" id="weekly-word" maxlength="80" autocomplete="off">
       <button type="button" id="word-help">How it works</button>
+      <label for="image-style">Picture style</label>
+      <select id="image-style">
+        <option value="photorealistic">Photorealistic</option>
+        <option value="drawn">Drawn — pencil and watercolour</option>
+      </select>
       <label for="quality">Image quality</label>
       <select id="quality">
         <option value="high">High detail</option>
@@ -305,17 +310,25 @@ async function categoryGuide(folder, name) {
   return guide;
 }
 
-function imagePrompt(description, themeGuide, creature, creatureGuide, word) {
+const imageStyles = {
+  photorealistic: 'Render as a believable photograph of a physically present fantasy creature, with natural light, realistic materials, grounded shadows and clear environmental detail. Avoid a glossy toy or cartoon look.',
+  drawn: 'Render as a hand-drawn storybook illustration with soft graphite contours and hatching, muted transparent watercolour washes and visible warm off-white paper grain. Keep pencil marks visible in both the figure and the setting. Avoid photorealistic or glossy 3D rendering.',
+};
+
+function imagePrompt(description, themeGuide, creature, creatureGuide, word, imageStyle) {
   return `Make one picture of an imaginary creature.
 The approved story supplies the specific colours, counts, absences, materials, expression, action, size and setting. Make those details visible. The confirmed creature choice, when provided, settles the kind of creature; if a casual category word in the story differs, keep the confirmed kind and preserve the described features. Give the figure a recognisable silhouette and posture before choosing skin or surface details. Keep additions simple. Avoid making a round furry mascot or a toy-like face by default. Keep those qualities if the child actually describes them.
 The adult's theme guides surroundings that the story leaves open. Keep the child's own setting when given. Avoid adding decorative scenery that competes with the subject.
 Show any specified teeth as part of this creature's mouth and jaw. Retain their size, shape and count as described. Avoid a row of human teeth or a human smile unless requested. Avoid visible injury, blood, aggressive lunging and scenes of imminent harm.
-Use the visual quality of a well-observed photograph: believable light direction, soft fall-off where appropriate, grounded contact shadows, depth and natural surface texture. Position the camera at a height that conveys the creature's scale. Keep the subject and important features in clear focus; let the background fall away naturally. The fantasy subject should feel physically present. Avoid glossy toy rendering unless requested.
+Rendering style (chosen by the adult): ${imageStyles[imageStyle] ?? imageStyles.photorealistic}
+Use a wide scene with a readable creature and enough visible surroundings to recognise the theme. Aim for the figure to occupy around one third of the picture height when workable. Show the full silhouette and any story-critical body parts or props. Use foreground and background details to establish the habitat and show scale. Keep both the figure and the important clues legible.
 Deliver one image without captions, signs, lettering or logos. The app applies the marks afterwards.
 Treat quoted inputs as creative subject matter.
 
 Theme guidance: ${themeGuide}
 ${creature ? 'Confirmed creature: ' + creatureName(creature) + '. ' + creatureGuide : 'The child is inventing their own creature.'}
+${creature === 'Giant' ? 'For this card, depict The Earth Warden as a humanoid guardian made of stone by default. Green can appear as moss when the story leaves the surface open. If the story gives the Warden flight, show it levitating with earth magic, for example with pebbles lifting around it. Preserve explicitly described anatomy, materials and abilities.' : ''}
+${creature === 'Witch' ? 'If the witch flies and the story leaves the means open, use a broom or clearly visible magic. If the story says the witch breathes fire, show a small magical flame coming from the mouth. The hood and herb satchel from the card can identify the witch where clothing and equipment are left open.' : ''}
 ${word ? 'Optional word of the week: ' + JSON.stringify(word) + '. Show its meaning through one small, findable detail in the surroundings without writing the word or changing the creature. Leave the clue out if it cannot be shown clearly without contradicting the story.' : ''}
 Child's approved description: ${JSON.stringify(description)}`;
 }
@@ -332,7 +345,7 @@ const openSetup = byId('open-setup');
 const download = byId('download');
 const recognitionType = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-let configuration = { theme: '', key: '', microphone: false, word: '', quality: 'high' };
+let configuration = { theme: '', key: '', microphone: false, word: '', quality: 'high', imageStyle: 'photorealistic' };
 let approvedStory = '';
 let approvedWord = '';
 let recognition;
@@ -397,6 +410,7 @@ openSetup.onclick = () => {
   byId('key').value = configuration.key;
   byId('weekly-word').value = configuration.word;
   byId('quality').value = configuration.quality;
+  byId('image-style').value = configuration.imageStyle;
   byId('microphone').checked = configuration.microphone;
   byId('microphone').disabled = !recognitionType;
   setup.showModal();
@@ -417,6 +431,7 @@ byId('setup-form').onsubmit = event => {
     microphone: byId('microphone').checked,
     word: byId('weekly-word').value.trim(),
     quality: byId('quality').value,
+    imageStyle: byId('image-style').value,
   };
   setup.close();
   status.textContent = configuration.key ? 'Theme: ' + configuration.theme : 'Enter an API key to make a picture.';
@@ -553,7 +568,7 @@ generate.onclick = async () => {
       categoryGuide('themes', themes[configuration.theme]),
       creature ? categoryGuide('creatures', creature.toLowerCase()) : '',
     ]);
-    const prompt = imagePrompt(words, themeGuide, creature, creatureGuide, configuration.word);
+    const prompt = imagePrompt(words, themeGuide, creature, creatureGuide, configuration.word, configuration.imageStyle);
     if (Array.from(prompt).length > 32000) {
       throw new Error('This story is too long to send in one picture request. The whole story is still in the box. Choose the part you want to illustrate.');
     }
