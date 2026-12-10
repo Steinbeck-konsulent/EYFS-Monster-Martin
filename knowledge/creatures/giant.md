@@ -12,7 +12,7 @@ Show scale against a familiar object in the same scene: a door, leaf, tree or ot
 
 ## Draft prompt passage
 
-> The confirmed creature is the Earth Warden, a living stone guardian. Where the story leaves materials and shape open, show a sturdy silhouette with rounded boulder-like forms, hands or paws shaped from weathered stone, and a few patches of moss or small shoots. Make those cues visible on the creature itself. Preserve the child's stated colours, eyes, smile, size and other details. A tiny Earth Warden can have large stone paws relative to its body; show its scale beside a leaf or pebble. Use the child's requested props or clothing if specified. Otherwise keep the stone guardian free of pointed hats, wands and magical staffs.
+> Depict the selected Earth Warden as a living stone guardian whose body is visibly formed from rounded, weathered rocks. Show the stone structure in its face, torso and paws, with visible grain and seams between boulder shapes. If the story gives colours, apply those colours to the stone itself. Paws can be oversized rounded stone hands. Preserve the child's stated size, eyes, smile and other details. For a very tiny guardian, use a leaf or pebble for scale and keep the stone body clear in the frame. Moss or shoots may accent the rock. Use a different body material if the storyteller explicitly requests it. Keep the stone body free of fur unless requested. Avoid adding hats or staffs unless the story calls for them.
 
 ## Test
 
