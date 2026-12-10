@@ -18,7 +18,7 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: .8rem clamp(1rem, 6vw, 5rem);
+  padding: .45rem max(1rem, calc((100% - 66rem) / 2));
   background: #f7f9f2;
   border-bottom: 1px solid #c9d6c1;
 }
@@ -31,11 +31,11 @@ header {
   text-decoration: none;
 }
 .brand img { width: 36px; }
-main { width: min(45rem, calc(100% - 2rem)); margin: clamp(1rem, 6vw, 4rem) auto; }
-.story, .result, dialog { background: #f8faf4; border: 1px solid #c9d6c1; border-radius: 1.25rem; padding: clamp(1rem, 5vw, 3rem); }
-h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.1; }
+main { width: min(66rem, calc(100% - 1.25rem)); margin: .65rem auto; }
+.story, .result, dialog { background: #f8faf4; border: 1px solid #c9d6c1; border-radius: 1.25rem; padding: clamp(.8rem, 2vw, 1.4rem); }
+h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.15rem); line-height: 1.15; }
 h2 { margin-top: 0; }
-fieldset { margin: 1.4rem 0; border: 0; padding: 0; }
+fieldset { margin: .5rem 0 .75rem; border: 0; padding: 0; }
 legend, label { font-weight: 650; }
 .choices, .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .5rem; }
 button, .button, .choices label {
@@ -65,6 +65,15 @@ textarea, select, input[type=password], input[type=text] {
   font: inherit;
 }
 textarea { resize: vertical; }
+.story-actions { margin: .65rem 0; }
+.story-actions button, .result .actions > * { min-height: 48px; }
+#listen { min-width: 9.5rem; }
+#listen[aria-pressed="true"] { background: #f9d7b5; border-color: #9c5425; }
+#description { height: clamp(5.5rem, 24svh, 11rem); margin: .25rem 0 0; overflow-y: auto; }
+#status { margin: .4rem 0 0; min-height: 1.4em; font-size: .9rem; }
+#preview-note { margin: .35rem 0; }
+.result .actions { margin: .45rem 0; }
+
 details { margin-block: .8rem; }
 summary { cursor: pointer; font-weight: 650; }
 #approved-words { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -74,7 +83,7 @@ summary { cursor: pointer; font-weight: 650; }
 dialog { width: min(29rem, calc(100% - 2rem)); max-height: 90vh; color: inherit; }
 dialog::backdrop { background: #10251cbb; }
 .check { display: flex; align-items: baseline; gap: .5rem; }
-#picture { display: block; width: min(100%, 30rem); border-radius: .75rem; margin: 1rem 0; }
+#picture { display: block; width: auto; height: auto; max-width: 100%; max-height: min(56vh, 30rem); object-fit: contain; border-radius: .75rem; margin: .65rem auto; }
   </style>
 </head>
 <body>
@@ -85,45 +94,36 @@ dialog::backdrop { background: #10251cbb; }
   <main>
     <section class="story" id="story">
       <h1>Tell me about your creature</h1>
-      <p>Tell your story. An adult can type your words for you.</p>
-      <div class="actions">
-        <button id="listen" type="button" disabled><span aria-hidden="true">🎙</span> <span id="listen-label">Use microphone</span></button>
+      <div class="actions story-actions" aria-label="Story controls">
+        <button id="listen" type="button" aria-pressed="false" disabled><span aria-hidden="true">🎙</span> <span id="listen-label">Tell your story</span></button>
+        <button class="primary" id="generate" type="button" disabled><span aria-hidden="true">✨</span> Make the picture</button>
+        <button id="choose-creature" type="button" aria-haspopup="dialog">Choose a creature</button>
       </div>
-      <label for="description">What is your creature like?</label>
-      <textarea id="description" rows="5" placeholder="Tell me what you imagine…"></textarea>
-      <details>
-        <summary>Choose a creature (optional)</summary>
-        <fieldset id="creatures" disabled>
-          <legend>Creature</legend>
-          <div class="choices" id="creature-choices"></div>
-        </fieldset>
-      </details>
-      <div class="actions">
-        <button class="primary" id="generate" type="button" disabled>Make the picture</button>
-      </div>
-      <p class="note">For the research demonstration, use fictional stories and adult voices. Check the words together before making a picture.</p>
+      <label for="description">Your story</label>
+      <textarea id="description" rows="3" placeholder="Tell me what you imagine…"></textarea>
       <p role="status" id="status"></p>
     </section>
     <section class="result" id="result" aria-label="Creature picture" hidden>
       <h1 id="result-title" tabindex="-1">Adult preview</h1>
       <p id="preview-note">Check the picture before showing it.</p>
-      <img id="picture" alt="The creature imagined in the story">
-      <details id="story-words" hidden>
-        <summary>Read the story together</summary>
-        <p id="approved-words"></p>
-        <p id="picture-word" hidden></p>
-      </details>
       <div class="actions">
         <button class="primary" id="reveal" type="button">Show picture</button>
         <a class="button primary" id="download" download="my-monster.png" hidden>Download image</a>
         <button type="button" id="revise">Edit this story</button>
         <button type="button" id="start-new">Create a new image</button>
       </div>
+      <img id="picture" alt="The creature imagined in the story">
+      <details id="story-words" hidden>
+        <summary>Read the story together</summary>
+        <p id="approved-words"></p>
+        <p id="picture-word" hidden></p>
+      </details>
     </section>
   </main>
   <dialog id="setup">
     <form id="setup-form">
       <h2>Adult setup</h2>
+      <p class="note">For the research demonstration, use fictional stories and adult voices. Check the words together before making a picture.</p>
       <label for="theme">Theme</label>
       <select id="theme" required><option value="">Choose a theme</option></select>
       <label for="weekly-word">Word of the week (optional)</label>
@@ -151,6 +151,15 @@ dialog::backdrop { background: #10251cbb; }
     <p>The word gives children a detail to look for and talk about. For example, if the word is <em>under</em>, a little stone could be tucked under a leaf.</p>
     <p>The picture shows the idea through a detail in the scene. The child's story still guides the creature. Preview the picture and check that the clue is there before inviting children to find it.</p>
     <form method="dialog"><button class="primary">Back to Adult setup</button></form>
+  </dialog>
+  <dialog id="creature-picker" aria-labelledby="creature-picker-title">
+    <h2 id="creature-picker-title">Choose a creature</h2>
+    <form method="dialog">
+      <fieldset id="creatures" aria-label="Creature choices">
+        <div class="choices" id="creature-choices"></div>
+      </fieldset>
+      <button class="primary">Back to the story</button>
+    </form>
   </dialog>
   <dialog id="creature-confirmation" aria-labelledby="creature-confirm-title">
     <h2 id="creature-confirm-title">Check the creature together</h2>
@@ -219,7 +228,7 @@ function refreshControls() {
   listen.disabled = pending || !configuration.microphone || !recognitionType;
   generate.disabled = pending || Boolean(recognition) || !configuration.key || !configuration.theme || !description.value.trim();
   openSetup.disabled = pending || Boolean(recognition);
-  byId('creatures').disabled = pending;
+  byId('choose-creature').disabled = pending || Boolean(recognition);
   description.readOnly = pending || Boolean(recognition);
 }
 
@@ -234,6 +243,14 @@ for (const creature of ['', ...creatures]) {
   label.append(input, creature || 'Make up your own');
   byId('creature-choices').append(label);
 }
+const creatureButton = byId('choose-creature');
+const creaturePicker = byId('creature-picker');
+function updateCreatureButton() {
+  const name = document.querySelector('input[name=creature]:checked').value;
+  creatureButton.textContent = name || 'Choose a creature';
+}
+creatureButton.onclick = () => creaturePicker.showModal();
+creaturePicker.addEventListener('close', updateCreatureButton);
 status.textContent = 'Open Adult setup to choose a theme and enter your API key.';
 refreshControls();
 
@@ -298,7 +315,8 @@ listen.onclick = () => {
   };
   speech.onend = () => {
     recognition = undefined;
-    byId('listen-label').textContent = 'Use microphone';
+    byId('listen-label').textContent = 'Tell your story';
+    listen.setAttribute('aria-pressed', 'false');
     if (!failed) status.textContent = requestedStop
       ? 'Check the words together before making the picture.'
       : 'The browser stopped listening. Use the microphone again to carry on with the same story.';
@@ -307,7 +325,8 @@ listen.onclick = () => {
   try {
     speech.start();
     recognition = { stop };
-    byId('listen-label').textContent = 'Stop microphone';
+    byId('listen-label').textContent = 'Stop listening';
+    listen.setAttribute('aria-pressed', 'true');
     status.textContent = 'Listening…';
     refreshControls();
   } catch {
@@ -361,7 +380,7 @@ function showPreview() {
   byId('story-words').open = false;
   story.hidden = true;
   result.hidden = false;
-  byId('result-title').focus();
+  byId('result-title').focus({ preventScroll: true });
 }
 
 async function confirmCreature(selected, words) {
@@ -389,7 +408,7 @@ generate.onclick = async () => {
     const selected = document.querySelector('input[name=creature]:checked').value;
     const creature = await confirmCreature(selected, words);
     if (creature === null) {
-      description.focus();
+      description.focus({ preventScroll: true });
       return;
     }
     status.textContent = 'Making the picture…';
@@ -466,12 +485,12 @@ byId('reveal').onclick = () => {
   byId('picture-word').textContent = approvedWord ? 'Word of the week: ' + approvedWord : '';
   byId('picture-word').hidden = !approvedWord;
   byId('story-words').hidden = false;
-  byId('result-title').focus();
+  byId('result-title').focus({ preventScroll: true });
 };
 function returnToStory() {
   result.hidden = true;
   story.hidden = false;
-  description.focus();
+  description.focus({ preventScroll: true });
 }
 
 byId('revise').onclick = returnToStory;
@@ -484,6 +503,7 @@ byId('start-new').onclick = () => {
 
   description.value = '';
   document.querySelector('#creature-choices input[value=""]').checked = true;
+  updateCreatureButton();
   status.textContent = '';
   refreshControls();
   returnToStory();
