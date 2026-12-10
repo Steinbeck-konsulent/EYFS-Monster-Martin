@@ -69,11 +69,30 @@ textarea { resize: vertical; }
 .story-actions button, .result .actions > * { min-height: 48px; }
 .story-actions button { display: inline-flex; align-items: center; gap: .45rem; }
 .action-icon { width: 2rem; height: 2rem; flex: none; }
-#creature-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.7rem, 1fr)); }
-#creature-choices label { display: grid; justify-items: center; gap: .25rem; text-align: center; min-height: 6rem; padding: .5rem; }
-#creature-choices input { justify-self: start; margin: 0; }
-.creature-icon { width: 3rem; height: 3rem; object-fit: contain; }
-#creature-picker { width: min(33rem, calc(100% - 1rem)); }
+#creature-picker {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+}
+.picker-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.picker-heading h2 { margin: 0; }
+#creature-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.35rem, 1.2vw, 1.1rem); }
+#creature-choices label { position: relative; display: block; min-width: 0; padding: 0; margin: auto; width: 100%; max-width: min(100%, 53svh); border-radius: .2rem; }
+#creature-choices label:has(:checked) { outline: 3px solid #536044; outline-offset: 3px; }
+#creature-choices label:has(:focus-visible) { outline: 3px solid #8a542f; outline-offset: 4px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.creature-card { display: block; width: 100%; height: auto; }
+.card-credit { position: absolute; bottom: 1%; right: 2%; color: #615949; background: #f7f2e7; padding: 0 .22em; font: 10px/1.35 system-ui, sans-serif; }
+@media (max-width: 600px) {
+  #creature-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 340px) {
+  #creature-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 #listen { min-width: 9.5rem; }
 #listen[aria-pressed="true"] { background: #f9d7b5; border-color: #9c5425; }
 #description { height: clamp(5.5rem, 24svh, 11rem); margin: .25rem 0 0; overflow-y: auto; }
@@ -91,6 +110,50 @@ dialog { width: min(29rem, calc(100% - 2rem)); max-height: 90vh; color: inherit;
 dialog::backdrop { background: #10251cbb; }
 .check { display: flex; align-items: baseline; gap: .5rem; }
 #picture { display: block; width: auto; height: auto; max-width: 100%; max-height: min(56vh, 30rem); object-fit: contain; border-radius: .75rem; margin: .65rem auto; }
+:root {
+  --paper: #f6f0e2;
+  --graphite: #39392e;
+  --line: #928979;
+  --moss: #4a5740;
+  color: var(--graphite);
+  background: var(--paper);
+}
+body, #creature-picker {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(103deg, #6e614104 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 12% 0%, #fffaf0, transparent 65%),
+    radial-gradient(ellipse at 88% 100%, #dcdac1, transparent 55%);
+}
+header {
+  background: #f7f1e4;
+  border-bottom: 3px double var(--line);
+  padding-inline: clamp(.8rem, 2vw, 2rem);
+}
+main { width: auto; margin: .55rem clamp(.35rem, 1vw, 1rem); }
+.story, .result, dialog {
+  background: #fbf7ed;
+  border: 3px double var(--line);
+  border-radius: .25rem;
+}
+.story, .result { min-height: calc(100svh - 4.7rem); }
+h1, h2, .brand {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  color: var(--graphite);
+}
+button, .button, .choices label {
+  background: #ede8d6;
+  border-color: var(--line);
+  border-radius: .3rem;
+}
+.primary { background: var(--moss); color: #fffaf0; }
+textarea, select, input[type=password], input[type=text] {
+  background: #fffaf1;
+  border-color: var(--line);
+  border-radius: .25rem;
+}
+.action-icon { filter: saturate(.48); }
+.botanical-mark { color: #647054; margin-right: .18em; }
   </style>
 </head>
 <body>
@@ -100,7 +163,7 @@ dialog::backdrop { background: #10251cbb; }
   </header>
   <main>
     <section class="story" id="story">
-      <h1>Tell me about your creature</h1>
+      <h1><span class="botanical-mark" aria-hidden="true">❧</span> Tell me about your creature</h1>
       <div class="actions story-actions" aria-label="Story controls">
         <button id="listen" type="button" aria-pressed="false" disabled><img class="action-icon" src="./assets/microphone.png" alt=""> <span id="listen-label">Tell your story</span></button>
         <button class="primary" id="generate" type="button" disabled><img class="action-icon" src="./assets/picture.png" alt=""> Make the picture</button>
@@ -160,12 +223,18 @@ dialog::backdrop { background: #10251cbb; }
     <form method="dialog"><button class="primary">Back to Adult setup</button></form>
   </dialog>
   <dialog id="creature-picker" aria-labelledby="creature-picker-title">
-    <h2 id="creature-picker-title">Choose a creature</h2>
     <form method="dialog">
+      <div class="picker-heading">
+        <h2 id="creature-picker-title"><span class="botanical-mark" aria-hidden="true">❧</span> Choose a creature</h2>
+        <div class="actions">
+          <button id="choose-own">Make up your own</button>
+          <button class="primary">Back to the story</button>
+        </div>
+      </div>
       <fieldset id="creatures" aria-label="Creature choices">
+        <input type="radio" name="creature" value="" checked hidden aria-label="Make up your own">
         <div class="choices" id="creature-choices"></div>
       </fieldset>
-      <button class="primary">Back to the story</button>
     </form>
   </dialog>
   <dialog id="creature-confirmation" aria-labelledby="creature-confirm-title">
@@ -242,16 +311,20 @@ function refreshControls() {
 for (const theme of Object.keys(themes)) {
   byId('theme').add(new Option(theme, theme));
 }
-for (const creature of ['', ...creatures]) {
+for (const creature of creatures) {
   const label = document.createElement('label');
   const input = Object.assign(document.createElement('input'), {
-    type: 'radio', name: 'creature', value: creature, checked: !creature,
+    type: 'radio', name: 'creature', value: creature, className: 'visually-hidden',
   });
-  const name = creature || 'Make up your own';
+  const name = creature === 'Giant' ? 'The Earth Warden' : creature;
   const picture = document.createElement('img');
-  picture.className = 'creature-icon';
-  picture.alt = '';
-  picture.src = './assets/' + (creature.toLowerCase() || 'own') + '.png';
+  picture.className = 'creature-card';
+  picture.alt = name;
+  picture.src = './assets/cards/' + creature.toLowerCase() + '.webp';
+  const credit = document.createElement('span');
+  credit.className = 'card-credit';
+  credit.textContent = 'AI-generated';
+  credit.setAttribute('aria-hidden', 'true');
   input.addEventListener('change', () => {
     if (!input.checked || !('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
     const phrase = new SpeechSynthesisUtterance(name);
@@ -259,16 +332,19 @@ for (const creature of ['', ...creatures]) {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(phrase);
   });
-  label.append(input, picture, name);
+  label.append(input, picture, credit);
   byId('creature-choices').append(label);
 }
 const creatureButton = byId('choose-creature');
 const creaturePicker = byId('creature-picker');
 function updateCreatureButton() {
   const name = document.querySelector('input[name=creature]:checked').value;
-  byId('creature-label').textContent = name || 'Choose a creature';
+  byId('creature-label').textContent = name === 'Giant' ? 'The Earth Warden' : name || 'Choose a creature';
 }
 creatureButton.onclick = () => creaturePicker.showModal();
+byId('choose-own').onclick = () => {
+  byId('creatures').querySelector('input[value=""]').checked = true;
+};
 creaturePicker.addEventListener('close', () => {
   window.speechSynthesis?.cancel();
   updateCreatureButton();
@@ -524,7 +600,7 @@ byId('start-new').onclick = () => {
   pictureUrl = undefined;
 
   description.value = '';
-  document.querySelector('#creature-choices input[value=""]').checked = true;
+  byId('creatures').querySelector('input[value=""]').checked = true;
   updateCreatureButton();
   status.textContent = '';
   refreshControls();
