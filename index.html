@@ -65,10 +65,41 @@ textarea, select, input[type=password], input[type=text] {
   font: inherit;
 }
 textarea { resize: vertical; }
-.story-actions { margin: .65rem 0; }
+.story-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.65fr);
+  margin: .65rem 0;
+}
 .story-actions button, .result .actions > * { min-height: 48px; }
-.story-actions button { display: inline-flex; align-items: center; gap: .45rem; }
-.action-icon { width: 2rem; height: 2rem; flex: none; }
+.story-actions button {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: .3rem;
+  min-width: 0;
+  padding: .3rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.action-art {
+  position: relative;
+  width: 100%;
+  height: clamp(4.5rem, 27svh, 13rem);
+  display: grid;
+  place-items: center;
+  background: #f7eedb;
+  border-radius: .15rem;
+}
+.action-art img { width: 100%; height: 100%; object-fit: contain; }
+.action-art .card-credit { font-size: 8px; }
+.story-actions button:disabled { opacity: 1; background: #e7e2d4; color: #5b584e; }
+.story-actions button:disabled .action-art { opacity: .7; }
+@media (max-width: 480px) {
+  .story-actions { gap: .3rem; }
+  .story-actions button { font-size: .79rem; line-height: 1.2; }
+  .action-art { height: clamp(4rem, 17svh, 7rem); }
+}
 #creature-picker {
   inset: 0;
   width: 100%;
@@ -93,7 +124,6 @@ textarea { resize: vertical; }
 @media (max-width: 340px) {
   #creature-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-#listen { min-width: 9.5rem; }
 #listen[aria-pressed="true"] { background: #f9d7b5; border-color: #9c5425; }
 #description { height: clamp(5.5rem, 24svh, 11rem); margin: .25rem 0 0; overflow-y: auto; }
 #status { margin: .4rem 0 0; min-height: 1.4em; font-size: .9rem; }
@@ -152,7 +182,6 @@ textarea, select, input[type=password], input[type=text] {
   border-color: var(--line);
   border-radius: .25rem;
 }
-.action-icon { filter: saturate(.48); }
 .botanical-mark { color: #647054; margin-right: .18em; }
   </style>
 </head>
@@ -165,9 +194,9 @@ textarea, select, input[type=password], input[type=text] {
     <section class="story" id="story">
       <h1><span class="botanical-mark" aria-hidden="true">❧</span> Tell me about your creature</h1>
       <div class="actions story-actions" aria-label="Story controls">
-        <button id="listen" type="button" aria-pressed="false" disabled><img class="action-icon" src="./assets/microphone.png" alt=""> <span id="listen-label">Tell your story</span></button>
-        <button class="primary" id="generate" type="button" disabled><img class="action-icon" src="./assets/picture.png" alt=""> Make the picture</button>
-        <button id="choose-creature" type="button" aria-haspopup="dialog"><img class="action-icon" src="./assets/choose.png" alt=""> <span id="creature-label">Choose a creature</span></button>
+        <button id="listen" type="button" aria-pressed="false" disabled><span class="action-art"><img src="./assets/actions/tell-your-story.webp" alt=""></span> <span id="listen-label">Tell your story</span></button>
+        <button class="primary" id="generate" type="button" disabled><span class="action-art"><img src="./assets/actions/make-the-picture.webp" alt=""></span> Make the picture</button>
+        <button id="choose-creature" type="button" aria-haspopup="dialog"><span class="action-art"><img src="./assets/actions/choose-a-creature.webp" alt=""><span class="card-credit" aria-hidden="true">AI-generated</span></span> <span id="creature-label">Choose a creature</span></button>
       </div>
       <label for="description">Your story</label>
       <textarea id="description" rows="3" placeholder="Tell me what you imagine…"></textarea>
