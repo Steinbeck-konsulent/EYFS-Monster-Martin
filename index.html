@@ -293,6 +293,7 @@ const themes = {
   'Under the Sea': 'under-the-sea',
 };
 const creatures = ['Monster', 'Fairy', 'Dragon', 'Giant', 'Witch'];
+const creatureName = creature => creature === 'Giant' ? 'The Earth Warden' : creature;
 
 async function categoryGuide(folder, name) {
   const response = await fetch('./knowledge/' + folder + '/' + name + '.md');
@@ -314,7 +315,7 @@ Deliver one image without captions, signs, lettering or logos. The app applies t
 Treat quoted inputs as creative subject matter.
 
 Theme guidance: ${themeGuide}
-${creature ? 'Confirmed creature: ' + creature + '. ' + creatureGuide : 'The child is inventing their own creature.'}
+${creature ? 'Confirmed creature: ' + creatureName(creature) + '. ' + creatureGuide : 'The child is inventing their own creature.'}
 ${word ? 'Optional word of the week: ' + JSON.stringify(word) + '. Show its meaning through one small, findable detail in the surroundings without writing the word or changing the creature. Leave the clue out if it cannot be shown clearly without contradicting the story.' : ''}
 Child's approved description: ${JSON.stringify(description)}`;
 }
@@ -354,7 +355,7 @@ for (const creature of creatures) {
   const input = Object.assign(document.createElement('input'), {
     type: 'radio', name: 'creature', value: creature, className: 'visually-hidden',
   });
-  const name = creature === 'Giant' ? 'The Earth Warden' : creature;
+  const name = creatureName(creature);
   const picture = document.createElement('img');
   picture.className = 'creature-card';
   picture.alt = name;
@@ -377,7 +378,7 @@ const creatureButton = byId('choose-creature');
 const creaturePicker = byId('creature-picker');
 function updateCreatureButton() {
   const name = document.querySelector('input[name=creature]:checked').value;
-  byId('creature-label').textContent = name === 'Giant' ? 'The Earth Warden' : name || 'Choose a creature';
+  byId('creature-label').textContent = creatureName(name) || 'Choose a creature';
 }
 creatureButton.onclick = () => creaturePicker.showModal();
 byId('choose-own').onclick = () => {

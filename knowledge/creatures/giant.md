@@ -1,4 +1,4 @@
-# Giant
+# The Earth Warden
 
 ## What the sources contribute
 
@@ -12,8 +12,8 @@ Show scale against a familiar object in the same scene: a door, leaf, tree or ot
 
 ## Draft prompt passage
 
-> The confirmed creature is a giant. Make its stated size clear with a familiar reference where useful. If size is open, proportion the figure to read as unusually large in the scene. Follow any deliberate contrast the child describes, including a tiny giant.
+> The confirmed creature is the Earth Warden, a living stone guardian. Where the story leaves materials and shape open, show a sturdy silhouette with rounded boulder-like forms, hands or paws shaped from weathered stone, and a few patches of moss or small shoots. Make those cues visible on the creature itself. Preserve the child's stated colours, eyes, smile, size and other details. A tiny Earth Warden can have large stone paws relative to its body; show its scale beside a leaf or pebble. Use the child's requested props or clothing if specified. Otherwise keep the stone guardian free of pointed hats, wands and magical staffs.
 
 ## Test
 
-A giant smiling beside a house looks large if the two scales are readable. A giant the size of an ant in the child's garden stays ant-sized.
+Use the same description as for Dragon and Fairy: a tiny pink and purple creature with brown eyes, large paws and a peculiar smile. The Earth Warden should keep those details and be identifiable as a stone guardian at leaf scale.
